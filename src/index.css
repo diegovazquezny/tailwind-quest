@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", Inter, ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-slate-900 antialiased; }
+
+.cm-editor { height: 100%; font-size: 13.5px; }
+.cm-editor .cm-scroller { font-family: var(--font-mono); line-height: 1.7; }
+.cm-editor.cm-focused { outline: none; }

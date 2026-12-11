@@ -23,7 +23,7 @@ class GradeFrames {
     this.frames ??= Promise.all(
       [0, 1].map(async (i) => {
         const f = document.createElement('iframe')
-        f.src = '/preview.html'
+        f.src = `${import.meta.env.BASE_URL}preview.html`
         f.title = `grader-${i}`
         f.setAttribute('aria-hidden', 'true')
         f.tabIndex = -1

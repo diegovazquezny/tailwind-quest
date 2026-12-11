@@ -48,7 +48,7 @@ export function PreviewFrame({ js, width, dark, label, onError }: Props) {
     <div ref={box} className={`relative h-full overflow-hidden ${dark ? 'bg-slate-950' : 'bg-white'}`}>
       <iframe
         ref={frame}
-        src="/preview.html"
+        src={`${import.meta.env.BASE_URL}preview.html`}
         title={label}
         className="absolute top-0 origin-top-left border-0"
         style={{

@@ -12,3 +12,9 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .cm-editor { height: 100%; font-size: 13.5px; }
 .cm-editor .cm-scroller { font-family: var(--font-mono); line-height: 1.7; }
 .cm-editor.cm-focused { outline: none; }
+/* Wrapped continuation lines hang under the code, not under the gutter. */
+.cm-lineWrapping .cm-line { padding-left: calc(6px + 2ch); text-indent: -2ch; }
+/* When wrapping is off, keep the sideways scrollbar visible on macOS too. */
+.cm-scroller::-webkit-scrollbar { height: 10px; width: 10px; }
+.cm-scroller::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); border-radius: 5px; }
+.cm-scroller::-webkit-scrollbar-corner { background: transparent; }

@@ -17,6 +17,8 @@ interface Props {
   onChange: (v: string) => void
   onFormatted?: (error: string | null) => void
   onBlur?: () => void
+  /** Soft-wrap long lines instead of scrolling sideways. */
+  wrap?: boolean
 }
 
 async function formatView(view: EditorView): Promise<string | null> {
@@ -43,7 +45,7 @@ async function formatView(view: EditorView): Promise<string | null> {
   }
 }
 
-export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEditor({ value, onChange, onFormatted, onBlur }, ref) {
+export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEditor({ value, onChange, onFormatted, onBlur, wrap = true }, ref) {
   const view = useRef<EditorView | null>(null)
   const cb = useRef({ onFormatted, onBlur })
   cb.current = { onFormatted, onBlur }
@@ -66,8 +68,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
         ]),
       ),
       EditorView.domEventHandlers({ blur: () => void cb.current.onBlur?.() }),
+      ...(wrap ? [EditorView.lineWrapping] : []),
     ],
-    [],
+    [wrap],
   )
 
   return (

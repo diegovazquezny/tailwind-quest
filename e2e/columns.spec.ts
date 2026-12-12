@@ -49,3 +49,24 @@ test('dividers work from the keyboard and keep the editor at least 320px wide', 
   await page.keyboard.press('Home') // widen the right column as far as it goes
   expect((await box(page, 'Editor')).width).toBeGreaterThanOrEqual(319)
 })
+
+test('long lines wrap inside a narrow editor instead of being cut off', async ({ page }) => {
+  await page.goto('/#sandbox')
+  await page.getByRole('button', { name: '+ Profile card' }).click()
+  // Squeeze the editor to its 320px minimum.
+  await page.getByRole('separator', { name: 'Resize right column' }).focus()
+  await page.keyboard.press('Home')
+
+  const overflow = () =>
+    page.locator('.cm-scroller').evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }))
+  const wrapped = await overflow()
+  expect(wrapped.client).toBeLessThan(340)
+  expect(wrapped.scroll).toBeLessThanOrEqual(wrapped.client)
+
+  // Turning wrap off brings back sideways scrolling, and the choice is remembered.
+  await page.getByLabel('Wrap').uncheck()
+  const scrolling = await overflow()
+  expect(scrolling.scroll).toBeGreaterThan(scrolling.client)
+  await page.reload()
+  await expect(page.getByLabel('Wrap')).not.toBeChecked()
+})

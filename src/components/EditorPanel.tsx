@@ -2,12 +2,22 @@ import { useRef, useState, type ReactNode } from 'react'
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor'
 
 const AUTO_KEY = 'tq.autoFormat'
+const WRAP_KEY = 'tq.wrap'
 
-function loadAuto() {
+/** An on/off preference saved in localStorage, on by default. */
+function loadFlag(key: string) {
   try {
-    return localStorage.getItem(AUTO_KEY) !== 'off'
+    return localStorage.getItem(key) !== 'off'
   } catch {
     return true
+  }
+}
+
+function saveFlag(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? 'on' : 'off')
+  } catch {
+    /* not persisted */
   }
 }
 
@@ -28,19 +38,18 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /** The dark editor column: header with Format / Copy / Auto-format, the editor, and errors. */
 export function EditorPanel({ docKey, filename, value, onChange, error, actions }: Props) {
   const editor = useRef<CodeEditorHandle>(null)
-  const [auto, setAuto] = useState(loadAuto)
+  const [auto, setAuto] = useState(() => loadFlag(AUTO_KEY))
+  const [wrap, setWrap] = useState(() => loadFlag(WRAP_KEY))
   const [formatError, setFormatError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
   const toggleAuto = () => {
-    setAuto((a) => {
-      try {
-        localStorage.setItem(AUTO_KEY, a ? 'off' : 'on')
-      } catch {
-        /* not persisted */
-      }
-      return !a
-    })
+    saveFlag(AUTO_KEY, !auto)
+    setAuto(!auto)
+  }
+  const toggleWrap = () => {
+    saveFlag(WRAP_KEY, !wrap)
+    setWrap(!wrap)
   }
 
   const copy = async () => {
@@ -55,7 +64,7 @@ export function EditorPanel({ docKey, filename, value, onChange, error, actions 
 
   const btn = 'rounded px-2 py-1 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400'
   return (
-    <section className="flex h-[60vh] min-h-0 flex-col bg-[#282c34] lg:h-auto" aria-label="Editor">
+    <section className="flex h-[60vh] min-h-0 min-w-0 flex-col bg-[#282c34] lg:h-auto" aria-label="Editor">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-white/10 px-4 py-2 text-sm text-slate-400">
         <span className="mr-2 font-mono text-slate-300">{filename}</span>
         <button
@@ -68,6 +77,10 @@ export function EditorPanel({ docKey, filename, value, onChange, error, actions 
         <label className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:text-white" title="Format when you click away from the editor">
           <input type="checkbox" checked={auto} onChange={toggleAuto} className="accent-sky-400" />
           Auto-format
+        </label>
+        <label className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 hover:text-white" title="Wrap long lines instead of scrolling sideways">
+          <input type="checkbox" checked={wrap} onChange={toggleWrap} className="accent-sky-400" />
+          Wrap
         </label>
         <button onClick={copy} className={btn}>
           {copied ? 'Copied' : 'Copy'}
@@ -84,6 +97,7 @@ export function EditorPanel({ docKey, filename, value, onChange, error, actions 
             onChange(v)
           }}
           onFormatted={setFormatError}
+          wrap={wrap}
           onBlur={() => {
             if (auto) editor.current?.format({ silent: true })
           }}

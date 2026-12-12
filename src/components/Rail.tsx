@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LEVELS, WORLDS, type Level } from '../problems'
 import { stars, type Progress } from '../state/progress'
 import { Rich } from './Rich'
+import { ModeSwitch } from './ModeSwitch'
 
 interface Props {
   level: Level
@@ -9,9 +10,10 @@ interface Props {
   onPick: (id: number) => void
   onHint: () => void
   onReset: () => void
+  onOpenInSandbox: () => void
 }
 
-export function Rail({ level, progress, onPick, onHint, onReset }: Props) {
+export function Rail({ level, progress, onPick, onHint, onReset, onOpenInSandbox }: Props) {
   const [world, setWorld] = useState(level.world)
   const [confirmReset, setConfirmReset] = useState(false)
   const shown = progress.hints[level.id] ?? 0
@@ -33,7 +35,10 @@ export function Rail({ level, progress, onPick, onHint, onReset }: Props) {
         <h1 className="font-display text-xl font-bold tracking-tight">Tailwind Quest</h1>
         <span className="text-sm text-slate-500">{solvedCount}/50</span>
       </div>
-      <div className="mx-5 mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+      <div className="px-5">
+        <ModeSwitch mode="levels" />
+      </div>
+      <div className="mx-5 mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-sky-500 transition-[width]" style={{ width: `${solvedCount * 2}%` }} />
       </div>
 
@@ -115,6 +120,9 @@ export function Rail({ level, progress, onPick, onHint, onReset }: Props) {
           <a href={level.docs} target="_blank" rel="noreferrer" className="font-medium text-sky-700 underline-offset-2 hover:underline">
             Tailwind docs ↗
           </a>
+          <button onClick={onOpenInSandbox} className="rounded px-1 font-medium text-slate-500 hover:text-slate-700" title="Copy your code for this level into a new sandbox">
+            Open in sandbox
+          </button>
           <button
             onClick={() => {
               if (confirmReset) {

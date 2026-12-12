@@ -3,15 +3,15 @@ import { waitForFrame, queue, type PreviewApi } from '../lib/frame'
 
 interface Props {
   js: string | null
-  /** Virtual viewport width; scaled down to fit the pane. */
-  width: number
+  /** Virtual viewport width, scaled down to fit the pane; 'fit' uses the pane's width. */
+  width: number | 'fit'
   dark: boolean
   label: string
   onError?: (error: string | null) => void
 }
 
 /** A live, scaled preview of a compiled component inside preview.html. */
-export function PreviewFrame({ js, width, dark, label, onError }: Props) {
+export function PreviewFrame({ js, width: requested, dark, label, onError }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const api = useRef<Promise<PreviewApi> | null>(null)
@@ -41,6 +41,7 @@ export function PreviewFrame({ js, width, dark, label, onError }: Props) {
     }
   }, [js, dark])
 
+  const width = requested === 'fit' ? size.w || 480 : requested
   const scale = size.w ? Math.min(1, size.w / width) : 1
   const left = Math.max(0, (size.w - width * scale) / 2)
 

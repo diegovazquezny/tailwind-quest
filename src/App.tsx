@@ -1,34 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDebounced } from './lib/hooks'
 import { LEVELS } from './problems'
 import { compile } from './lib/compile'
 import { grader, type GradeResult } from './grader/grade'
 import { useProgress } from './state/progress'
+import { addToSandbox } from './sandbox/store'
 import { Rail } from './components/Rail'
-import { CodeEditor } from './components/CodeEditor'
+import { EditorPanel } from './components/EditorPanel'
 import { PreviewFrame } from './components/PreviewFrame'
 import { Meter } from './components/Meter'
-
-const WIDTHS = [
-  { w: 375, label: 'Phone' },
-  { w: 480, label: 'Small' },
-  { w: 768, label: 'Tablet' },
-  { w: 1024, label: 'Desktop' },
-]
-
-function useDebounced<T>(value: T, ms: number) {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms)
-    return () => clearTimeout(t)
-  }, [value, ms])
-  return v
-}
+import { PreviewToolbar, type PreviewWidth } from './components/PreviewToolbar'
 
 export default function App() {
   const [progress, update] = useProgress()
   const level = LEVELS[progress.current - 1] ?? LEVELS[0]
   const code = progress.code[level.id] ?? level.starter
-  const [width, setWidth] = useState(level.viewports?.[0] ?? 480)
+  const [width, setWidth] = useState<PreviewWidth>(level.viewports?.[0] ?? 480)
   const [dark, setDark] = useState(false)
   const [runtimeError, setRuntimeError] = useState<string | null>(null)
   const [result, setResult] = useState<GradeResult | null>(null)
@@ -83,6 +70,10 @@ export default function App() {
         progress={progress}
         onPick={go}
         onHint={() => update((p) => ({ ...p, hints: { ...p.hints, [level.id]: (p.hints[level.id] ?? 0) + 1 } }))}
+        onOpenInSandbox={() => {
+          addToSandbox(`Level ${level.id}: ${level.title}`, code)
+          location.hash = '#sandbox'
+        }}
         onReset={() =>
           update((p) => {
             const { [level.id]: _, ...rest } = p.code
@@ -91,10 +82,14 @@ export default function App() {
         }
       />
 
-      <section className="flex h-[60vh] min-h-0 flex-col bg-[#282c34] lg:h-auto" aria-label="Editor">
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2 text-sm text-slate-400">
-          <span className="font-mono text-slate-300">App.jsx</span>
-          <span className="ml-auto flex gap-1">
+      <EditorPanel
+        docKey={level.id}
+        filename="App.jsx"
+        value={code}
+        onChange={setCode}
+        error={error}
+        actions={
+          <>
             <button
               onClick={() => go(level.id - 1)}
               disabled={level.id === 1}
@@ -111,42 +106,18 @@ export default function App() {
             >
               Next ›
             </button>
-          </span>
-        </div>
-        <div className="min-h-0 flex-1">
-          <CodeEditor key={level.id} value={code} onChange={setCode} />
-        </div>
-        {error && (
-          <pre className="max-h-28 overflow-auto border-t border-rose-400/30 bg-rose-950/60 px-4 py-2 font-mono text-xs whitespace-pre-wrap text-rose-200">
-            {error}
-          </pre>
-        )}
-      </section>
+          </>
+        }
+      />
 
       <section className="flex min-h-[720px] flex-col border-slate-200 bg-white lg:min-h-0 lg:border-l" aria-label="Previews">
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2">
-          <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="group" aria-label="Preview width">
-            {WIDTHS.map((o) => (
-              <button
-                key={o.w}
-                onClick={() => setWidth(o.w)}
-                aria-pressed={width === o.w}
-                title={`${o.w}px`}
-                className={`rounded-md px-2.5 py-1 ${width === o.w ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-              >
-                {o.label}
-                {level.viewports?.includes(o.w) && <span className="ml-1 text-sky-600">•</span>}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => setDark((d) => !d)}
-            aria-pressed={dark}
-            className={`ml-auto rounded-lg px-2.5 py-1 text-xs font-medium ${dark ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:text-slate-900'} ${level.dark ? 'ring-2 ring-sky-400' : ''}`}
-          >
-            {dark ? '☾ Dark' : '☀ Light'}
-          </button>
-        </div>
+        <PreviewToolbar
+          width={width}
+          onWidth={setWidth}
+          dark={dark}
+          onDark={setDark}
+          marked={{ widths: level.viewports, dark: level.dark }}
+        />
 
         <PaneLabel>Target</PaneLabel>
         <div className="min-h-0 flex-1">

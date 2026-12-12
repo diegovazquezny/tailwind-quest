@@ -18,3 +18,10 @@ describe('clampWidths', () => {
     expect(clampWidths({ left: 400, right: 300 }, 900)).toEqual({ left: 280, right: 300 })
   })
 })
+
+describe('clampWidths with the left column collapsed', () => {
+  it('lets the right column use the left column’s space and keeps the left width for later', () => {
+    expect(clampWidths({ left: 290, right: 1000 }, 1440, true)).toEqual({ left: 290, right: 1000 })
+    expect(clampWidths({ left: 290, right: 1300 }, 1440, true)).toEqual({ left: 290, right: 1120 })
+  })
+})

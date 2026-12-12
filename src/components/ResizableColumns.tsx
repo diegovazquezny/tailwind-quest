@@ -34,10 +34,16 @@ function load(key: string, defaults: Widths): Widths {
   return defaults
 }
 
-/** Keep every column at its minimum, whatever the window width. */
-export function clampWidths(w: Widths, total: number): Widths {
+/**
+ * Keep every column at its minimum, whatever the window width.
+ * With the left column collapsed it takes no space, but its width is kept for when it comes back.
+ */
+export function clampWidths(w: Widths, total: number, leftCollapsed = false): Widths {
   if (!total) return w
   let left = Math.min(MAX_LEFT, Math.max(MIN.left, w.left))
+  if (leftCollapsed) {
+    return { left: Math.round(left), right: Math.round(Math.max(MIN.right, Math.min(w.right, total - MIN.middle))) }
+  }
   let right = Math.max(MIN.right, w.right)
   const over = left + right + MIN.middle - total
   if (over > 0) {
@@ -53,6 +59,8 @@ interface Props {
   /** localStorage key for the saved widths, e.g. "tq.cols.levels". */
   storageKey: string
   defaults: Widths
+  /** Hide the left column and give its space to the editor. */
+  leftCollapsed?: boolean
   /** Exactly three children: left, middle and right column. */
   children: [ReactNode, ReactNode, ReactNode]
 }
@@ -61,7 +69,7 @@ interface Props {
  * Three columns with draggable dividers on wide screens (stacked below 1024px).
  * Dividers also take arrow keys; double-click one to restore the default widths.
  */
-export function ResizableColumns({ storageKey, defaults, children }: Props) {
+export function ResizableColumns({ storageKey, defaults, leftCollapsed = false, children }: Props) {
   const [left, middle, right] = children
   const wide = useWide()
   const box = useRef<HTMLDivElement>(null)
@@ -78,10 +86,11 @@ export function ResizableColumns({ storageKey, defaults, children }: Props) {
     return () => ro.disconnect()
   }, [wide])
 
-  const widths = clampWidths(saved, total)
+  const widths = clampWidths(saved, total, leftCollapsed)
+  const leftWidth = leftCollapsed ? 0 : widths.left
 
   const save = (w: Widths) => {
-    const c = clampWidths(w, total)
+    const c = clampWidths(w, total, leftCollapsed)
     setSaved(c)
     try {
       localStorage.setItem(storageKey, JSON.stringify(c))
@@ -102,7 +111,7 @@ export function ResizableColumns({ storageKey, defaults, children }: Props) {
     if (!d) return
     const dx = e.clientX - d.startX
     const next = d.side === 'left' ? { ...d.start, left: d.start.left + dx } : { ...d.start, right: d.start.right - dx }
-    setSaved(clampWidths(next, total))
+    setSaved(clampWidths(next, total, leftCollapsed))
   }
   const onUp = () => {
     if (!drag.current) return
@@ -127,7 +136,7 @@ export function ResizableColumns({ storageKey, defaults, children }: Props) {
   if (!wide) {
     return (
       <div ref={box} className="grid min-h-full">
-        {left}
+        {!leftCollapsed && left}
         {middle}
         {right}
       </div>
@@ -152,7 +161,7 @@ export function ResizableColumns({ storageKey, defaults, children }: Props) {
         onKeyDown={onKey(side)}
         onDoubleClick={() => save(defaults)}
         className="group absolute top-0 bottom-0 z-20 w-2 -translate-x-1/2 cursor-col-resize touch-none outline-none"
-        style={side === 'left' ? { left: widths.left } : { left: total - widths.right }}
+        style={side === 'left' ? { left: leftWidth } : { left: total - widths.right }}
       >
         <div
           className={`mx-auto h-full w-0.5 transition-colors group-hover:bg-sky-400 group-focus-visible:bg-sky-500 ${
@@ -167,14 +176,16 @@ export function ResizableColumns({ storageKey, defaults, children }: Props) {
     <div
       ref={box}
       className={`relative grid h-full ${dragging ? 'cursor-col-resize select-none' : ''}`}
-      style={{ gridTemplateColumns: `${widths.left}px minmax(0,1fr) ${widths.right}px` }}
+      style={{
+        gridTemplateColumns: leftCollapsed ? `minmax(0,1fr) ${widths.right}px` : `${widths.left}px minmax(0,1fr) ${widths.right}px`,
+      }}
     >
-      {left}
+      {!leftCollapsed && left}
       {middle}
       {right}
       {/* While dragging, keep the preview iframes from swallowing pointer events. */}
       {dragging && <div className="absolute inset-0 z-10" />}
-      {handle('left')}
+      {!leftCollapsed && handle('left')}
       {handle('right')}
     </div>
   )

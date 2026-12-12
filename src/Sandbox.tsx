@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { compile } from './lib/compile'
 import { useDebounced } from './lib/hooks'
 import { useSandbox } from './sandbox/store'
@@ -8,6 +8,19 @@ import { PreviewFrame } from './components/PreviewFrame'
 import { ResizableColumns } from './components/ResizableColumns'
 import { PreviewToolbar, type PreviewWidth } from './components/PreviewToolbar'
 import { ModeSwitch } from './components/ModeSwitch'
+import { SidebarIcon } from './components/SidebarIcon'
+
+const PANEL_KEY = 'tq.sandbox.sidebar'
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+const SHORTCUT = isMac ? '⌘B' : 'Ctrl+B'
+
+function loadHidden() {
+  try {
+    return localStorage.getItem(PANEL_KEY) === 'hidden'
+  } catch {
+    return false
+  }
+}
 
 const ago = (t: number) => {
   const m = Math.round((Date.now() - t) / 60000)
@@ -24,6 +37,29 @@ export default function Sandbox() {
   const [dark, setDark] = useState(false)
   const [runtimeError, setRuntimeError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  const [hidden, setHiddenState] = useState(loadHidden)
+  const setHidden = (h: boolean) => {
+    setHiddenState(h)
+    try {
+      localStorage.setItem(PANEL_KEY, h ? 'hidden' : 'shown')
+    } catch {
+      /* not persisted */
+    }
+  }
+
+  // Cmd/Ctrl+B toggles the sidebar, as in most editors.
+  const hiddenRef = useRef(hidden)
+  hiddenRef.current = hidden
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setHidden(!hiddenRef.current)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const debounced = useDebounced(current.code, 300)
   const compiled = useMemo(() => compile(debounced), [debounced])
@@ -39,10 +75,20 @@ export default function Sandbox() {
   }
 
   return (
-    <ResizableColumns storageKey="tq.cols.sandbox" defaults={{ left: 290, right: 600 }}>
+    <ResizableColumns storageKey="tq.cols.sandbox" defaults={{ left: 290, right: 600 }} leftCollapsed={hidden}>
       <aside className="flex min-h-0 flex-col border-slate-200 bg-white lg:border-r">
         <div className="px-5 pt-4">
-          <h1 className="font-display text-xl font-bold tracking-tight">Tailwind Quest</h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-display text-xl font-bold tracking-tight">Tailwind Quest</h1>
+            <button
+              onClick={() => setHidden(true)}
+              aria-label="Hide sidebar"
+              title={`Hide sidebar (${SHORTCUT})`}
+              className="-mr-2 flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-sky-500"
+            >
+              <SidebarIcon />
+            </button>
+          </div>
           <ModeSwitch mode="sandbox" />
         </div>
 
@@ -110,6 +156,18 @@ export default function Sandbox() {
         value={current.code}
         onChange={(code) => patch(current.id, { code })}
         error={compiled.error ?? runtimeError}
+        leading={
+          hidden && (
+            <button
+              onClick={() => setHidden(false)}
+              aria-label="Show sidebar"
+              title={`Show sidebar (${SHORTCUT})`}
+              className="-ml-2 mr-1 flex h-8 w-8 items-center justify-center rounded hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
+            >
+              <SidebarIcon />
+            </button>
+          )
+        }
       />
 
       <section className="flex min-h-[640px] flex-col border-slate-200 bg-white lg:min-h-0 lg:border-l" aria-label="Preview">

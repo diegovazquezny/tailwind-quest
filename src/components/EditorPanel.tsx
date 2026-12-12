@@ -31,12 +31,14 @@ interface Props {
   error: string | null
   /** Extra controls on the right of the header, e.g. level navigation. */
   actions?: ReactNode
+  /** Controls before the filename, e.g. a show-sidebar button. */
+  leading?: ReactNode
 }
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
 /** The dark editor column: header with Format / Copy / Auto-format, the editor, and errors. */
-export function EditorPanel({ docKey, filename, value, onChange, error, actions }: Props) {
+export function EditorPanel({ docKey, filename, value, onChange, error, actions, leading }: Props) {
   const editor = useRef<CodeEditorHandle>(null)
   const [auto, setAuto] = useState(() => loadFlag(AUTO_KEY))
   const [wrap, setWrap] = useState(() => loadFlag(WRAP_KEY))
@@ -66,6 +68,7 @@ export function EditorPanel({ docKey, filename, value, onChange, error, actions 
   return (
     <section className="flex h-[60vh] min-h-0 min-w-0 flex-col bg-[#282c34] lg:h-auto" aria-label="Editor">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-white/10 px-4 py-2 text-sm text-slate-400">
+        {leading}
         <span className="mr-2 font-mono text-slate-300">{filename}</span>
         <button
           onClick={() => editor.current?.format()}

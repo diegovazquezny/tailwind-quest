@@ -53,3 +53,28 @@ test('a level can be opened in the sandbox', async ({ page }) => {
   await expect(page).toHaveURL(/#sandbox$/)
   await expect(page.getByLabel('Name')).toHaveValue('Level 1: Paint the words')
 })
+
+test('the sidebar can be hidden to give the editor more room', async ({ page }) => {
+  await page.goto('/#sandbox')
+  const editorWidth = async () => (await page.getByRole('region', { name: 'Editor' }).boundingBox())!.width
+  const before = await editorWidth()
+
+  await page.getByRole('button', { name: 'Hide sidebar' }).click()
+  await expect(page.getByLabel('Name')).toBeHidden()
+  await expect(page.getByRole('separator', { name: 'Resize left column' })).toHaveCount(0)
+  expect(await editorWidth()).toBeGreaterThan(before + 200)
+
+  // Remembered across reloads; the show button brings it back.
+  await page.reload()
+  await expect(page.getByLabel('Name')).toBeHidden()
+  await page.getByRole('button', { name: 'Show sidebar' }).click()
+  await expect(page.getByLabel('Name')).toBeVisible()
+  expect(await editorWidth()).toBeCloseTo(before, 0)
+
+  // Cmd/Ctrl+B toggles it, even while typing in the editor.
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(page.getByLabel('Name')).toBeHidden()
+  await page.keyboard.press('ControlOrMeta+b')
+  await expect(page.getByLabel('Name')).toBeVisible()
+})

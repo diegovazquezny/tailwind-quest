@@ -9,6 +9,7 @@ import { Rail } from './components/Rail'
 import { EditorPanel } from './components/EditorPanel'
 import { PreviewFrame } from './components/PreviewFrame'
 import { Meter } from './components/Meter'
+import { ResizableColumns } from './components/ResizableColumns'
 import { PreviewToolbar, type PreviewWidth } from './components/PreviewToolbar'
 
 export default function App() {
@@ -64,7 +65,7 @@ export default function App() {
   const error = compiled.error ?? runtimeError
 
   return (
-    <div className="grid min-h-full lg:h-full lg:grid-cols-[290px_minmax(0,1fr)_minmax(380px,0.85fr)]">
+    <ResizableColumns storageKey="tq.cols.levels" defaults={{ left: 290, right: 520 }}>
       <Rail
         level={level}
         progress={progress}
@@ -129,7 +130,7 @@ export default function App() {
           <PreviewFrame js={userJs} width={width} dark={dark} label="Your preview" onError={setRuntimeError} />
         </div>
       </section>
-    </div>
+    </ResizableColumns>
   )
 }
 

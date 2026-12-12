@@ -5,6 +5,7 @@ import { useSandbox } from './sandbox/store'
 import { PRESETS } from './sandbox/presets'
 import { EditorPanel } from './components/EditorPanel'
 import { PreviewFrame } from './components/PreviewFrame'
+import { ResizableColumns } from './components/ResizableColumns'
 import { PreviewToolbar, type PreviewWidth } from './components/PreviewToolbar'
 import { ModeSwitch } from './components/ModeSwitch'
 
@@ -38,7 +39,7 @@ export default function Sandbox() {
   }
 
   return (
-    <div className="grid min-h-full lg:h-full lg:grid-cols-[290px_minmax(0,1fr)_minmax(420px,1fr)]">
+    <ResizableColumns storageKey="tq.cols.sandbox" defaults={{ left: 290, right: 600 }}>
       <aside className="flex min-h-0 flex-col border-slate-200 bg-white lg:border-r">
         <div className="px-5 pt-4">
           <h1 className="font-display text-xl font-bold tracking-tight">Tailwind Quest</h1>
@@ -117,6 +118,6 @@ export default function Sandbox() {
           <PreviewFrame js={compiled.js ?? lastGood.current} width={width} dark={dark} label="Sandbox preview" onError={setRuntimeError} />
         </div>
       </section>
-    </div>
+    </ResizableColumns>
   )
 }

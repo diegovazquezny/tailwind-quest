@@ -61,7 +61,7 @@ export function Rail({ level, progress, onPick, onHint, onReset, onOpenInSandbox
       <p className="px-5 pt-2 text-xs text-slate-500">
         {WORLDS[world - 1].name} · {worldSolved} of 10 solved
       </p>
-      <div className="grid grid-cols-10 gap-1.5 px-5 pt-2 pb-4 lg:grid-cols-5">
+      <div className="grid max-w-[30rem] grid-cols-10 gap-1.5 px-5 pt-2 pb-4 lg:max-w-80 lg:grid-cols-5">
         {inWorld.map((l) => {
           const s = progress.solved[l.id]
           const cur = l.id === level.id

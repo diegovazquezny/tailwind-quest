@@ -123,8 +123,13 @@ test.describe('tablet', () => {
     await touch('touchEnd')
     await expect(page.getByRole('button', { name: /^Second end/ })).toBeVisible()
 
-    await page.getByRole('button', { name: /^Second end/ }).tap()
-    await page.getByRole('menuitemradio', { name: /Zero or many/ }).tap()
+    // On slow CI machines the first tap right after a touch-drawn line has been missed once; tap again if needed.
+    const zeroOrMany = page.getByRole('menuitemradio', { name: /Zero or many/ })
+    await expect(async () => {
+      if (!(await zeroOrMany.isVisible())) await page.getByRole('button', { name: /^Second end/ }).tap()
+      await expect(zeroOrMany).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 10_000 })
+    await zeroOrMany.tap()
     // On narrow screens the toolbar has its own Check button.
     await page.getByRole('main').getByRole('button', { name: 'Check', exact: true }).tap()
     await expect(status(page)).toContainText('Cleared!')

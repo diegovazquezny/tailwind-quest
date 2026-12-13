@@ -49,6 +49,8 @@ export interface CanvasApi {
 function Canvas({ diagram, update, checkpoint, undo, redo, notation, editableNames = false, onDropName, onReady, onSelectionChange }: Props) {
   const rf = useReactFlow()
   const wrap = useRef<HTMLDivElement>(null)
+  // Fit only a canvas that opens with tables on it; otherwise React Flow would re-centre when the first one is added.
+  const [fitOnOpen] = useState(() => diagram.tables.length > 0)
   const [measured, setMeasured] = useState<Record<string, { width: number; height: number }>>({})
   const [selNodes, setSelNodes] = useState<Set<string>>(new Set())
   const [selEdges, setSelEdges] = useState<Set<string>>(new Set())
@@ -238,7 +240,7 @@ function Canvas({ diagram, update, checkpoint, undo, redo, notation, editableNam
           connectOnClick={false}
           onNodeDragStart={checkpoint}
           onPaneClick={() => setPicker(null)}
-          fitView
+          fitView={fitOnOpen}
           fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
           minZoom={0.3}
           maxZoom={2}

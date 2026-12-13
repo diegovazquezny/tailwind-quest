@@ -18,3 +18,14 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .cm-scroller::-webkit-scrollbar { height: 10px; width: 10px; }
 .cm-scroller::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); border-radius: 5px; }
 .cm-scroller::-webkit-scrollbar-corner { background: transparent; }
+
+/* ERD canvas */
+.erd-glyph { stroke: #0f172a; stroke-width: 1.6; fill: none; }
+.erd-glyph circle { fill: #fff; }
+.react-flow__edge-path.erd-line { stroke: #0f172a; stroke-width: 1.6; fill: none; }
+.react-flow__edge-path.erd-line.selected { stroke: #0284c7; stroke-width: 2.4; }
+.react-flow__handle.erd-handle { width: 10px; height: 10px; background: #0ea5e9; border: 2px solid #fff; opacity: 0; transition: opacity .15s; }
+.react-flow__node:hover .erd-handle, .react-flow__node.selected .erd-handle { opacity: 1; }
+@media (pointer: coarse) {
+  .react-flow__handle.erd-handle { width: 18px; height: 18px; opacity: 1; }
+}

@@ -89,7 +89,7 @@ export default function Sandbox() {
               <SidebarIcon />
             </button>
           </div>
-          <ModeSwitch mode="sandbox" />
+          <ModeSwitch mode="sandbox" track="tailwind" />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">

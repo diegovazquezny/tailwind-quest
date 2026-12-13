@@ -36,7 +36,7 @@ export function Rail({ level, progress, onPick, onHint, onReset, onOpenInSandbox
         <span className="text-sm text-slate-500">{solvedCount}/50</span>
       </div>
       <div className="px-5">
-        <ModeSwitch mode="levels" />
+        <ModeSwitch mode="levels" track="tailwind" />
       </div>
       <div className="mx-5 mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-sky-500 transition-[width]" style={{ width: `${solvedCount * 2}%` }} />

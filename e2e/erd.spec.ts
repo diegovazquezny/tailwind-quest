@@ -5,12 +5,13 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear())
 })
 
-const table = (page: Page, name: string) => page.locator('[data-table-id]', { hasText: name })
+const table = (page: Page, name: string) => page.locator(`[data-table-name="${name}"]`)
 const tray = (page: Page) => page.getByLabel('Parts tray')
 const status = (page: Page) => page.getByRole('complementary', { name: 'Check' }).getByRole('status')
 
 async function openLevel(page: Page, id: number) {
   await page.goto('/#erd')
+  await page.getByRole('tablist', { name: 'Worlds' }).getByRole('tab', { name: String(Math.ceil(id / 10)), exact: true }).click()
   await page.locator(`button[title^="${id}. "]`).click()
 }
 
@@ -135,4 +136,52 @@ test.describe('tablet', () => {
     await expect(status(page)).toContainText('Cleared!')
     await expect(status(page)).toBeInViewport()
   })
+})
+
+test('level 24: add a foreign key column and mark it', async ({ page }) => {
+  await openLevel(page, 24)
+  await tray(page).getByRole('button', { name: 'customer_id' }).dragTo(table(page, 'Order'))
+  const badge = table(page, 'Order').getByRole('button', { name: /^customer_id key/ })
+  await expect(badge).toHaveText('key')
+
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(status(page)).toContainText('Order.customer_id should be a foreign key.')
+
+  await badge.click() // PK
+  await badge.click() // FK
+  await expect(badge).toHaveText('FK')
+  // The new foreign key points at the related table.
+  await expect(table(page, 'Order').getByLabel('customer_id references')).toHaveValue(await table(page, 'Customer').getAttribute('data-table-id') as string)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(status(page)).toContainText('Cleared!')
+})
+
+test('level 22: tap columns onto the selected table and pick the primary key', async ({ page }) => {
+  await openLevel(page, 22)
+  await tray(page).getByRole('button', { name: 'Member', exact: true }).click()
+  // No table selected yet.
+  await tray(page).getByRole('button', { name: 'name', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'select one table first' })).toBeVisible()
+
+  await table(page, 'Member').click()
+  for (const c of ['member_number', 'name', 'email']) await tray(page).getByRole('button', { name: c, exact: true }).click()
+  await table(page, 'Member').getByRole('button', { name: /^member_number key/ }).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(status(page)).toContainText('Cleared!')
+})
+
+test('UML-only levels hide the notation toggle', async ({ page }) => {
+  await openLevel(page, 15)
+  await expect(page.getByText('UML only in this level')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Notation' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Second end/ })).toHaveText('1')
+  await page.getByRole('button', { name: /^Second end/ }).click()
+  await page.getByRole('menuitemradio', { name: /Zero or many/ }).click()
+  await expect(page.getByRole('button', { name: /^Second end/ })).toHaveText('0..*')
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(status(page)).toContainText('Cleared!')
+
+  // The next level lets you switch again.
+  await openLevel(page, 17)
+  await expect(page.getByRole('group', { name: 'Notation' })).toBeVisible()
 })

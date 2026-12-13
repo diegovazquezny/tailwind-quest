@@ -21,6 +21,7 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
   return (
     <div
       data-table-id={id}
+      data-table-name={table.name}
       className={`min-w-44 rounded-lg border bg-white text-sm shadow-sm ${selected ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-300'}`}
     >
       {/* Drag from any side to start a line. */}
@@ -84,7 +85,7 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
                 <button
                   onClick={() => erd.removeColumn(id, c.id)}
                   aria-label={`Remove ${c.name}`}
-                  className="nodrag rounded px-1 text-slate-300 opacity-0 group-hover:opacity-100 hover:text-rose-600 focus:opacity-100"
+                  className="nodrag rounded px-1 text-slate-300 opacity-0 group-hover:opacity-100 hover:text-rose-600 focus:opacity-100 pointer-coarse:opacity-100"
                 >
                   ✕
                 </button>

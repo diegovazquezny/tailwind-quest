@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ERD_LEVELS } from '.'
 import { gradeErd } from '../grade'
 import type { Diagram } from '../model'
-import { buildDiagram, type SemDiagram } from '../spec'
+import { buildDiagram, normalize, type SemDiagram } from '../spec'
 
 /** Lay out a semantic answer as an editable diagram. */
 const draw = (s: SemDiagram): Diagram =>
@@ -36,10 +36,12 @@ describe('ERD levels', () => {
         expect(gradeErd(start, sols).pass).toBe(false)
       })
 
-      it('the tray has every name the answer needs', () => {
+      it('every name the answer needs is in the tray or already on the canvas', () => {
+        const start = normalize(level.start ? buildDiagram(level.start) : { tables: [], rels: [] })
         for (const t of level.solution.tables) {
           expect(level.tray.tables).toContain(t.name)
-          for (const c of t.columns) expect(level.tray.columns ?? []).toContain(c.name)
+          const placed = start.tables.find((s) => s.name === t.name)?.columns.map((c) => c.name) ?? []
+          for (const c of t.columns) expect([...(level.tray.columns ?? []), ...placed]).toContain(c.name)
         }
       })
 

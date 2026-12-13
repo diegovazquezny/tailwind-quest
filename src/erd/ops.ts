@@ -64,6 +64,13 @@ export const ops = {
     const c = t?.columns.find((x) => x.id === colId)
     if (!t || !c) return d
     const guessFk = () => {
+      // By name first: student_id → Student, country_code → Country, head_doctor_id → Doctor.
+      const base = c.name.toLowerCase().replace(/_(id|code|number|no)$/, '')
+      const byName = d.tables.find((x) => {
+        const n = x.name.toLowerCase()
+        return x.id !== tableId && (base === n || base.endsWith('_' + n))
+      })
+      if (byName) return byName.id
       const related = d.rels.flatMap((r) => (r.source === tableId ? [r.target] : r.target === tableId ? [r.source] : []))
       return related.find((id) => id !== tableId) ?? related[0] ?? d.tables.find((x) => x.id !== tableId)?.id ?? tableId
     }

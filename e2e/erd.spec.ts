@@ -185,3 +185,58 @@ test('UML-only levels hide the notation toggle', async ({ page }) => {
   await openLevel(page, 17)
   await expect(page.getByRole('group', { name: 'Notation' })).toBeVisible()
 })
+
+test('level 36: a line from a table back to itself', async ({ page }) => {
+  await openLevel(page, 36)
+  const emp = table(page, 'Employee')
+  await emp.hover()
+  const a = await handle(page, 'Employee', 'right')
+  const b = await center(page, 'Employee')
+  await page.mouse.move(a.x, a.y)
+  await page.mouse.down()
+  await page.mouse.move(a.x + 80, a.y - 60, { steps: 6 })
+  await page.mouse.move(b.x, b.y, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.getByRole('button', { name: /^First end/ })).toHaveCount(1)
+
+  await page.getByRole('button', { name: /^First end/ }).click()
+  await page.getByRole('menuitemradio', { name: /Zero or one/ }).click()
+  await page.getByRole('button', { name: /^Second end/ }).click()
+  await page.getByRole('menuitemradio', { name: /Zero or many/ }).click()
+
+  await tray(page).getByRole('button', { name: 'manager_id' }).dragTo(emp)
+  const badge = emp.getByRole('button', { name: /^manager_id key/ })
+  await badge.click()
+  await badge.click()
+  // With no other table to guess, the key points back at Employee.
+  await expect(emp.getByLabel('manager_id references')).toHaveValue((await emp.getAttribute('data-table-id')) as string)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(status(page)).toContainText('Cleared!')
+})
+
+test('level 37: two lines between the same tables sit side by side', async ({ page }) => {
+  await openLevel(page, 37)
+  await drawLine(page, 'User', 'Message')
+  await drawLine(page, 'User', 'Message')
+  const ends = page.getByRole('button', { name: /^Second end/ })
+  await expect(ends).toHaveCount(2)
+  const [p, q] = [await ends.nth(0).boundingBox(), await ends.nth(1).boundingBox()]
+  expect(Math.hypot(p!.x - q!.x, p!.y - q!.y)).toBeGreaterThan(10)
+
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  // Both lines count; what's left is the ends and the columns.
+  await expect(status(page)).not.toContainText('one relationship too many')
+  await expect(status(page)).not.toContainText('should be connected')
+  await expect(status(page)).toContainText('check the Message end')
+})
+
+test('level 45: delete a table, then undo brings it back', async ({ page }) => {
+  await openLevel(page, 45)
+  await expect(table(page, 'GradeSheet')).toBeVisible()
+  await table(page, 'GradeSheet').hover()
+  await page.getByRole('button', { name: 'Delete table GradeSheet' }).click()
+  await expect(table(page, 'GradeSheet')).toHaveCount(0)
+  await expect(tray(page).getByRole('button', { name: 'GradeSheet' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(table(page, 'GradeSheet')).toBeVisible()
+})

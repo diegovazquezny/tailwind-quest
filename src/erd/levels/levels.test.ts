@@ -19,6 +19,7 @@ const draw = (s: SemDiagram): Diagram =>
 
 describe('ERD levels', () => {
   it('are numbered in order with unique titles', () => {
+    expect(ERD_LEVELS).toHaveLength(50)
     ERD_LEVELS.forEach((l, i) => expect(l.id).toBe(i + 1))
     expect(new Set(ERD_LEVELS.map((l) => l.title)).size).toBe(ERD_LEVELS.length)
   })

@@ -1,4 +1,44 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef } from 'react'
+
+/**
+ * Focus a freshly added, still-empty name field. React Flow keeps a new node hidden until it is
+ * measured, so plain autoFocus misses; retry for a few frames until it takes.
+ */
+function useFocusWhenEmpty(empty: boolean) {
+  const ref = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!empty) return
+    let tries = 0
+    let frame = 0
+    const tick = () => {
+      const el = ref.current
+      if (!el || document.activeElement === el || tries++ > 30) return
+      el.focus({ preventScroll: true })
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(frame)
+    // Only on mount: an emptied field later shouldn't grab focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return ref
+}
+
+function ColumnName({ value, pk, onChange, onEnter }: { value: string; pk: boolean; onChange: (v: string) => void; onEnter: () => void }) {
+  const ref = useFocusWhenEmpty(!value)
+  return (
+    <input
+      ref={ref}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label="Column name"
+      placeholder="column"
+      // Enter adds the next column, like a list.
+      onKeyDown={(e) => e.key === 'Enter' && onEnter()}
+      className={`nodrag min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-300 ${pk ? 'font-semibold underline' : ''}`}
+    />
+  )
+}
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
 import type { Table } from '../model'
 import { useErd } from './context'
@@ -16,6 +56,7 @@ const badgeStyle = [
 function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
   const { table } = data
   const erd = useErd()
+  const nameRef = useFocusWhenEmpty(erd.editableNames && !table.name)
   const others = erd.diagram.tables
 
   return (
@@ -43,16 +84,18 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
       <Handle type="target" position={Position.Top} className="!pointer-events-none !opacity-0" isConnectable={false} />
 
       <div
-        className={`flex items-center gap-2 bg-slate-800 px-3 py-1.5 font-semibold text-white ${table.columns.length ? 'rounded-t-[7px]' : 'rounded-[7px]'}`}
+        className={`flex items-center gap-2 bg-slate-800 px-3 py-1.5 font-semibold text-white ${table.columns.length || erd.editableNames ? 'rounded-t-[7px]' : 'rounded-[7px]'}`}
       >
         <span className="min-w-0 flex-1">
           {erd.editableNames ? (
             <input
+              ref={nameRef}
               value={table.name}
               onChange={(e) => erd.renameTable(id, e.target.value)}
               aria-label="Table name"
               className="nodrag w-full min-w-0 bg-transparent outline-none placeholder:text-slate-400"
               placeholder="Table name"
+              onKeyDown={(e) => e.key === 'Enter' && erd.addColumn(id)}
             />
           ) : (
             table.name
@@ -74,12 +117,7 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
                   {BADGE[state] || 'key'}
                 </button>
                 {erd.editableNames ? (
-                  <input
-                    value={c.name}
-                    onChange={(e) => erd.renameColumn(id, c.id, e.target.value)}
-                    aria-label="Column name"
-                    className={`nodrag min-w-0 flex-1 bg-transparent outline-none ${c.pk ? 'font-semibold underline' : ''}`}
-                  />
+                  <ColumnName value={c.name} pk={c.pk} onChange={(v) => erd.renameColumn(id, c.id, v)} onEnter={() => erd.addColumn(id)} />
                 ) : (
                   <span className={`min-w-0 flex-1 truncate ${c.pk ? 'font-semibold underline' : ''}`}>{c.name}</span>
                 )}
@@ -108,6 +146,14 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
             )
           })}
         </ul>
+      )}
+      {erd.editableNames && (
+        <button
+          onClick={() => erd.addColumn(id)}
+          className={`nodrag block w-full px-3 py-1 text-left text-xs font-medium text-slate-400 hover:bg-slate-50 hover:text-sky-700 ${table.columns.length ? 'border-t border-slate-100' : ''} rounded-b-[7px]`}
+        >
+          + column
+        </button>
       )}
     </div>
   )

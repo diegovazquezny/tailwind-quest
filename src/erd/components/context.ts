@@ -20,6 +20,7 @@ export interface ErdCtx {
   setFk: (tableId: string, colId: string, fk: string) => void
   removeColumn: (tableId: string, colId: string) => void
   removeTable: (tableId: string) => void
+  addColumn: (tableId: string) => void
   renameTable: (tableId: string, name: string) => void
   renameColumn: (tableId: string, colId: string, name: string) => void
 }

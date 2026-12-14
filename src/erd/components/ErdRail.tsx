@@ -12,9 +12,10 @@ interface Props {
   shown: number
   onPick: (id: number) => void
   onHint: () => void
+  onOpenInSandbox: () => void
 }
 
-export function ErdRail({ level, progress, hints, shown, onPick, onHint }: Props) {
+export function ErdRail({ level, progress, hints, shown, onPick, onHint, onOpenInSandbox }: Props) {
   const [world, setWorld] = useState(level.world)
   const [lastLevel, setLastLevel] = useState(level.id)
   if (lastLevel !== level.id) {
@@ -129,6 +130,14 @@ export function ErdRail({ level, progress, hints, shown, onPick, onHint }: Props
             </button>
           )}
         </div>
+
+        <button
+          onClick={onOpenInSandbox}
+          title="Copy your diagram for this level into a new sandbox diagram"
+          className="mt-5 rounded px-1 text-sm font-medium text-slate-500 hover:text-slate-700"
+        >
+          Open in sandbox
+        </button>
       </div>
     </aside>
   )

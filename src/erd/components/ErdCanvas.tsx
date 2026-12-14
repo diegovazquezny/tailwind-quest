@@ -221,6 +221,7 @@ function Canvas({ diagram, update, checkpoint, undo, redo, notation, editableNam
     cycleKey: (t, c) => update((d) => ops.cycleKey(d, t, c)),
     setFk: (t, c, fk) => update((d) => ops.updateColumn(d, t, c, { fk })),
     removeColumn: (t, c) => update((d) => ops.removeColumn(d, t, c)),
+    removeTable: (t) => update((d) => ops.removeTables(d, new Set([t]))),
     renameTable: (t, name) => update((d) => ops.renameTable(d, t, name)),
     renameColumn: (t, c, name) => update((d) => ops.updateColumn(d, t, c, { name })),
   }

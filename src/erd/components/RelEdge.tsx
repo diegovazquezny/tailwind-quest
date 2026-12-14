@@ -21,7 +21,7 @@ function EndHandle({ relId, side, p, u, end }: { relId: string; side: 'source' |
   const text = umlLabel(end)
   // UML pills sit on the line just clear of the table; crow's-foot targets cover the symbol.
   const w = text.length * 7.5 + 12
-  const d = uml ? Math.abs(u.x) * (w / 2) + Math.abs(u.y) * 10 + 8 : 14
+  const d = uml ? Math.abs(u.x) * (w / 2) + Math.abs(u.y) * 10 + 8 : 19
   const at = { x: p.x + u.x * d, y: p.y + u.y * d }
   return (
     <div
@@ -57,7 +57,7 @@ function EndHandle({ relId, side, p, u, end }: { relId: string; side: 'source' |
         className={
           uml
             ? `block rounded-full border border-slate-800 bg-white px-1.5 py-px font-mono text-xs font-semibold text-slate-900 ring-sky-400 hover:bg-sky-50 ${open ? 'ring-2' : ''}`
-            : `block h-7 w-7 rounded-full ring-sky-400 transition hover:bg-sky-400/20 ${open ? 'bg-sky-400/25 ring-2' : ''}`
+            : `block h-5 w-5 rounded-full ring-sky-400 transition hover:bg-sky-400/20 ${open ? 'bg-sky-400/25 ring-2' : ''}`
         }
       >
         {uml ? text : null}

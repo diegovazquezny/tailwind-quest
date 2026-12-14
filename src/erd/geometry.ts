@@ -54,18 +54,15 @@ export function straightEnds(a: Box, b: Box, offset = 0): Ends {
   }
 }
 
-/** A loop off the top-right corner for a table related to itself. */
+/**
+ * A loop off the bottom-right corner for a table related to itself (the top-right is the Delete button's).
+ * The ends sit between the corner and the edge handles; extra loops nest outside the first.
+ */
 export function selfLoopEnds(b: Box, index = 0): Ends {
-  const spread = 24 + index * 18
-  const s = { x: b.x + b.w, y: b.y + Math.min(b.h - 8, 22 + index * 10) }
-  const t = { x: b.x + b.w - Math.min(b.w - 8, 30 + index * 12), y: b.y }
-  const c1 = { x: s.x + 60 + spread, y: s.y }
-  const c2 = { x: t.x, y: t.y - 60 - spread }
-  return {
-    s,
-    su: { x: 1, y: 0 },
-    t,
-    tu: { x: 0, y: -1 },
-    path: `M${s.x},${s.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${t.x},${t.y}`,
-  }
+  const s = { x: b.x + b.w, y: b.y + b.h * 0.75 - Math.min(index * 8, b.h * 0.2) }
+  const t = { x: b.x + b.w * 0.75 - index * 14, y: b.y + b.h }
+  const reach = 90 + index * 30
+  const c1 = { x: s.x + reach, y: s.y }
+  const c2 = { x: t.x, y: t.y + reach }
+  return { s, su: { x: 1, y: 0 }, t, tu: { x: 0, y: 1 }, path: `M${s.x},${s.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${t.x},${t.y}` }
 }

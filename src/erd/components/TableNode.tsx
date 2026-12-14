@@ -22,8 +22,19 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
     <div
       data-table-id={id}
       data-table-name={table.name}
-      className={`min-w-44 rounded-lg border bg-white text-sm shadow-sm ${selected ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-300'}`}
+      className={`group/node relative min-w-44 rounded-lg border bg-white text-sm shadow-sm ${selected ? 'border-sky-500 ring-2 ring-sky-200' : 'border-slate-300'}`}
     >
+      {/* Above the corner, clear of the edge handles. Shown on hover, or when selected (touch). */}
+      <button
+        onClick={() => erd.removeTable(id)}
+        aria-label={`Delete table ${table.name}`}
+        title="Delete table (or select it and press Delete)"
+        className={`nodrag absolute -top-7 right-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-500 shadow-sm hover:border-rose-300 hover:text-rose-600 focus:opacity-100 ${
+          selected ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover/node:pointer-events-auto group-hover/node:opacity-100'
+        }`}
+      >
+        ✕ Delete
+      </button>
       {/* Drag from any side to start a line. */}
       {[Position.Top, Position.Right, Position.Bottom, Position.Left].map((p) => (
         <Handle key={p} id={p} type="source" position={p} className="erd-handle" />
@@ -31,18 +42,22 @@ function TableNodeInner({ id, data, selected }: NodeProps<TableNodeType>) {
       {/* React Flow only draws lines into a node with a target handle. RelEdge does its own geometry. */}
       <Handle type="target" position={Position.Top} className="!pointer-events-none !opacity-0" isConnectable={false} />
 
-      <div className={`bg-slate-800 px-3 py-1.5 font-semibold text-white ${table.columns.length ? 'rounded-t-[7px]' : 'rounded-[7px]'}`}>
-        {erd.editableNames ? (
-          <input
-            value={table.name}
-            onChange={(e) => erd.renameTable(id, e.target.value)}
-            aria-label="Table name"
-            className="nodrag w-full min-w-0 bg-transparent outline-none placeholder:text-slate-400"
-            placeholder="Table name"
-          />
-        ) : (
-          table.name
-        )}
+      <div
+        className={`flex items-center gap-2 bg-slate-800 px-3 py-1.5 font-semibold text-white ${table.columns.length ? 'rounded-t-[7px]' : 'rounded-[7px]'}`}
+      >
+        <span className="min-w-0 flex-1">
+          {erd.editableNames ? (
+            <input
+              value={table.name}
+              onChange={(e) => erd.renameTable(id, e.target.value)}
+              aria-label="Table name"
+              className="nodrag w-full min-w-0 bg-transparent outline-none placeholder:text-slate-400"
+              placeholder="Table name"
+            />
+          ) : (
+            table.name
+          )}
+        </span>
       </div>
       {table.columns.length > 0 && (
         <ul className="divide-y divide-slate-100 py-0.5">

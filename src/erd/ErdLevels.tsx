@@ -10,6 +10,7 @@ import type { Notation } from './notation'
 import { ops } from './ops'
 import { buildDiagram } from './spec'
 import { useErdProgress, type ErdProgress } from './state'
+import { addToErdSandbox } from './sandboxStore'
 import { CheckPanel } from './components/CheckPanel'
 import { ErdCanvas, type CanvasApi, type DroppedName } from './components/ErdCanvas'
 import { ErdRail } from './components/ErdRail'
@@ -132,6 +133,10 @@ function Workspace({ level, progress, update }: { level: ErdLevel; progress: Erd
             hints={hints}
             shown={shown}
             onPick={(id) => update((p) => ({ ...p, current: id }))}
+            onOpenInSandbox={() => {
+              addToErdSandbox(`${level.id}. ${level.title}`, diagram)
+              location.hash = '#erd-sandbox'
+            }}
             onHint={() =>
               update((p) => ({
                 ...p,

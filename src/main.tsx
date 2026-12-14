@@ -7,14 +7,14 @@ import SelfTest from './SelfTest'
 import { useHash } from './lib/hooks'
 // The ERD track (and React Flow) loads only when opened.
 const ErdLevels = lazy(() => import('./erd/ErdLevels'))
-const ErdSandboxSoon = lazy(() => import('./erd/ErdSandboxSoon'))
+const ErdSandbox = lazy(() => import('./erd/ErdSandbox'))
 
 function Root() {
   const hash = useHash()
   if (hash === '#selftest') return <SelfTest />
   if (hash === '#sandbox') return <Sandbox />
   if (hash === '#erd' || hash === '#erd-sandbox')
-    return <Suspense fallback={null}>{hash === '#erd' ? <ErdLevels /> : <ErdSandboxSoon />}</Suspense>
+    return <Suspense fallback={null}>{hash === '#erd' ? <ErdLevels /> : <ErdSandbox />}</Suspense>
   return <App />
 }
 
